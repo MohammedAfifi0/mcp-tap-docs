@@ -263,6 +263,19 @@ def main() -> None:
     if transport in ("streamable-http", "sse"):
         mcp.settings.host = args.host
         mcp.settings.port = args.port
+        # FastMCP defaults to allowing only localhost (DNS-rebinding guard).
+        # Hosted deployments sit behind a reverse proxy whose Host header is
+        # the public domain, so relax the allowlist when running over HTTP.
+        try:
+            from mcp.server.transport_security import TransportSecuritySettings
+            mcp.settings.transport_security = TransportSecuritySettings(
+                enable_dns_rebinding_protection=False,
+                allowed_hosts=["*"],
+                allowed_origins=["*"],
+            )
+        except Exception:
+            # Older FastMCP versions don't have this knob; ignore.
+            pass
         mcp.run(transport=transport)
     else:
         mcp.run()  # stdio
