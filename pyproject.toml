@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tap-docs-mcp"
+version = "0.1.0"
+description = "MCP server for searching the Tap Payments developer documentation."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Mohammed Afifi", email = "mahmd@example.com" }]
+keywords = ["mcp", "model-context-protocol", "tap-payments", "documentation", "llm"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Documentation",
+]
+dependencies = [
+  "mcp>=1.0.0",
+  "httpx>=0.27",
+  "beautifulsoup4>=4.12",
+  "html2text>=2024.2.26",
+]
+
+[project.scripts]
+tap-docs-mcp = "tap_docs_mcp.server:main"
+
+[project.urls]
+Homepage = "https://github.com/MohammedAfifi0/mcp-tap-docs"
+Issues = "https://github.com/MohammedAfifi0/mcp-tap-docs/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tap_docs_mcp"]
