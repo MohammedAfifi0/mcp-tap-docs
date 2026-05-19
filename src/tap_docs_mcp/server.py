@@ -19,9 +19,11 @@ import argparse
 import asyncio
 import os
 import re
-from typing import Optional
+from typing import Annotated, Optional
 
 from mcp.server.fastmcp import FastMCP
+from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from .fetcher import TapFetcher, Page
 from .slugs import SLUGS
@@ -84,26 +86,52 @@ def _snippet(text: str, positions: list[int], radius: int = 160) -> str:
 
 # --- tools ------------------------------------------------------------------
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Search Tap Payments docs",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
 async def search_docs(
-    query: str,
-    limit: int = 10,
-    section: Optional[str] = None,
+    query: Annotated[
+        str,
+        Field(
+            description=(
+                "Natural-language or keyword query to search across all Tap "
+                "Payments documentation pages. Examples: 'create a charge', "
+                "'apple pay web sdk', 'test card numbers', 'webhook signature', "
+                "'recurring payments mada'."
+            ),
+            min_length=1,
+        ),
+    ],
+    limit: Annotated[
+        int,
+        Field(
+            description="Maximum number of ranked results to return.",
+            ge=1,
+            le=25,
+            default=10,
+        ),
+    ] = 10,
+    section: Annotated[
+        Optional[str],
+        Field(
+            description=(
+                "Optional section filter. Use 'reference' for API endpoint "
+                "pages, 'docs' for guides, or 'update/docs' for SDK update "
+                "notes. Omit for all sections."
+            ),
+            default=None,
+        ),
+    ] = None,
 ) -> str:
     """
-    Search Tap Payments documentation.
-
-    Lazily fetches Tap's live pages and caches them in memory, so the first
-    call may take a few seconds while cold pages are pulled in parallel.
-
-    Args:
-        query: Natural-language or keyword query (e.g. "create a charge",
-               "apple pay sdk web", "test card numbers", "webhook signature").
-        limit: Max results to return (default 10, max 25).
-        section: Optional filter: "docs", "reference", or "update/docs".
-
-    Returns:
-        Markdown listing each result with title, path, score, and a snippet.
+    Search the live Tap Payments developer documentation and return ranked
+    snippets. Lazily fetches and caches pages on first call.
     """
     if not query.strip():
         return "Empty query."
@@ -161,15 +189,31 @@ async def search_docs(
     return "\n".join(out)
 
 
-@mcp.tool()
-async def get_doc(path: str) -> str:
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Get Tap Payments doc page",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
+async def get_doc(
+    path: Annotated[
+        str,
+        Field(
+            description=(
+                "Path to a Tap Payments documentation page. Accepts any of: "
+                "'reference/tokens.md', 'reference/tokens', 'docs/get-started', "
+                "or a full URL like 'https://developers.tap.company/reference/tokens'."
+            ),
+            min_length=1,
+        ),
+    ],
+) -> str:
     """
-    Return the full markdown for a Tap documentation page.
-
-    Args:
-        path: Either a section-relative path like `reference/tokens.md`
-              / `reference/tokens` / `docs/get-started`,
-              or a full developers.tap.company URL.
+    Return the full markdown content of a Tap documentation page, with a
+    title header and the original source URL.
     """
     section, slug = _resolve(path)
     if not section:
@@ -181,9 +225,28 @@ async def get_doc(path: str) -> str:
     return header + (page.markdown or "(empty page)")
 
 
-@mcp.tool()
-async def list_docs(section: Optional[str] = None) -> str:
-    """List every documentation page (optionally restricted to a section)."""
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="List Tap Payments doc pages",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    )
+)
+async def list_docs(
+    section: Annotated[
+        Optional[str],
+        Field(
+            description=(
+                "Optional section filter: 'reference', 'docs', or 'update/docs'. "
+                "Omit to list every page."
+            ),
+            default=None,
+        ),
+    ] = None,
+) -> str:
+    """List every Tap Payments documentation page, optionally restricted to a section."""
     items = [s for s in SLUGS if (not section or s[0] == section)]
     if not items:
         return "No documents."
@@ -193,9 +256,17 @@ async def list_docs(section: Optional[str] = None) -> str:
     return "\n".join(out)
 
 
-@mcp.tool()
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="List Tap Payments doc sections",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=False,
+    )
+)
 def list_sections() -> str:
-    """List top-level documentation sections and how many pages each has."""
+    """List top-level Tap Payments documentation sections with page counts."""
     counts: dict[str, int] = {}
     for sec, _ in SLUGS:
         counts[sec] = counts.get(sec, 0) + 1
