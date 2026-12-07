@@ -5,7 +5,7 @@ Claude Desktop, Continue, etc.) search and read the
 [Tap Payments developer documentation](https://developers.tap.company)
 in real time.
 
-The server distributes **no third-party content** — only the list of doc
+The server distributes no third-party content. Only the list of doc
 slugs is bundled. Pages are fetched live from `developers.tap.company`
 the first time they're queried and cached in memory.
 
@@ -18,28 +18,18 @@ the first time they're queried and cached in memory.
 | `list_docs(section?)` | All pages (optionally filtered by section). |
 | `list_sections()` | Section names with page counts. |
 
-## Hosted (zero install)
+## Example
 
-Add this to your MCP client config — Cursor / Claude Desktop / Continue:
+Ask your client "How do I save a card with Tap?". It can call
+`search_docs("save card")`, then `get_doc` on the best match, and answer
+from the live page.
 
-```json
-{
-  "mcpServers": {
-    "tap-docs": {
-      "url": "https://server.smithery.ai/@MohammedAfifi0/mcp-tap-docs/mcp"
-    }
-  }
-}
-```
-
-(Exact URL is shown on the Smithery deployment page once connected.)
-
-## Local install (pipx / uv)
+## Install (pipx / uv)
 
 ```bash
-pipx install tap-docs-mcp
+pipx install git+https://github.com/MohammedAfifi0/mcp-tap-docs
 # or:
-uv tool install tap-docs-mcp
+uv tool install git+https://github.com/MohammedAfifi0/mcp-tap-docs
 ```
 
 Then point your MCP client at it:
@@ -76,17 +66,20 @@ docker run -p 8000:8000 tap-docs-mcp
 # server is now reachable at http://localhost:8000/mcp
 ```
 
+The repo also includes a `smithery.yaml` for hosting it on
+[Smithery](https://smithery.ai).
+
 ## Why on-demand?
 
 The corpus is Tap Payments' content, so the server fetches pages live
 instead of redistributing them. The fetcher uses ReadMe's own SSR JSON
-blob (`<script id="ssr-props">`), which means no headless browser is
-required — the container stays small and cold-starts in <2 s.
+blob (`<script id="ssr-props">`), so no headless browser is needed.
+The container stays small and cold-starts in under 2 seconds.
 
 A small in-memory cache (per process) means subsequent calls for the
 same page are instant.
 
 ## License
 
-MIT — see `LICENSE`. Tap Payments' documentation content remains property
+MIT. See `LICENSE`. Tap Payments' documentation content remains property
 of Tap Payments.

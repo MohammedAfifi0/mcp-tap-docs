@@ -9,7 +9,7 @@ description = "MCP server for searching the Tap Payments developer documentation
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-authors = [{ name = "Mohammed Afifi", email = "mahmd@example.com" }]
+authors = [{ name = "Mohamed Afify" }]
 keywords = ["mcp", "model-context-protocol", "tap-payments", "documentation", "llm"]
 classifiers = [
   "License :: OSI Approved :: MIT License",
